@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALDI TOP UP</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px}
+.header{text-align:center;background:#facc15;color:#000;padding:15px;border-radius:15px}
+.card{background:#1e293b;padding:15px;border-radius:15px;margin-top:15px}
+.produk{display:flex;justify-content:space-between;background:#334155;padding:12px;border-radius:12px;margin-bottom:10px;cursor:pointer;border:2px solid transparent}
+.produk.aktif{border-color:#facc15;background:#475569}
+input{width:100%;padding:12px;border-radius:10px;border:none;margin-top:8px;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:14px;background:#22c55e;color:#fff;font-weight:bold;border:none;border-radius:12px;font-size:17px;margin-top:12px}
+#status{text-align:center;margin-top:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="header"><h1>🔥 ALDI TOP UP 🔥</h1><p>Auto via DITOPUP</p></div>
+<div class="card"><h3>1. Pilih Diamond</h3><div id="list"></div></div>
+<div class="card"><h3>2. ID Free Fire</h3><input type="number" id="idFF" placeholder="Contoh: 7887027349"></div>
+<button onclick="orderAuto()">BELI OTOMATIS SEKARANG</button>
+<div id="status"></div>
+<script>
+const produk=[
+{nama:"70 Diamond",harga:12000,code:"GANTI_CODE_FF70"},
+{nama:"140 Diamond",harga:22000,code:"GANTI_CODE_FF140"},
+];
+let dipilih=produk[0];
+const list=document.getElementById('list');
+produk.forEach((p,i)=>{
+const d=document.createElement('div');
+d.className='produk'+(i===0?' aktif':'');
+d.innerHTML=`<b>💎 ${p.nama}</b><b>Rp${p.harga.toLocaleString('id-ID')}</b>`;
+d.onclick=()=>{dipilih=p;document.querySelectorAll('.produk').forEach(e=>e.classList.remove('aktif'));d.classList.add('aktif');};
+list.appendChild(d);
+});
+async function orderAuto(){
+const id=document.getElementById('idFF').value;
+if(!id){alert('Isi ID FF dulu!');return;}
+document.getElementById('status').innerText="⏳ Lagi order ke DITOPUP...";
+try{
+  const res=await fetch('https://aldi-topup-lu.vercel.app/api/order',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({product:dipilih.code, target:id})
+  });
+  const data=await res.json();
+  if(data.sukses){
+    document.getElementById('status').innerText="✅ BERHASIL! Trx ID: "+data.trx_id;
+  }else{
+    document.getElementById('status').innerText="❌ GAGAL: "+(data.pesan||'Cek saldo / code produk');
+  }
+}catch(e){
+  document.getElementById('status').innerText="❌ Error: Backend belum jalan!";
+}
+}
+</script>
+</body>
+</html>
